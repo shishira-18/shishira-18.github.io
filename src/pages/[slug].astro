@@ -1,0 +1,42 @@
+---
+import { render } from "astro:content";
+import katexCss from "katex/dist/katex.min.css?url";
+import Page from "../layouts/Page.astro";
+import { getPosts, minutes, showDate } from "../lib/posts";
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.entry.id },
+    props: { ...post, next: posts[i + 1]?.entry },
+  }));
+}
+
+const { entry, draft, next } = Astro.props;
+const { title, line, read, date } = entry.data;
+const { Content } = await render(entry);
+const hasMath = entry.body?.includes("$$");
+---
+
+<Page title={title} description={line} reading>
+  {hasMath && <link slot="head" rel="stylesheet" href={katexCss} />}
+  <article>
+    <h1>{title}</h1>
+    <p class="by">
+      {draft && "Draft. "}By Shishira K S, <time datetime={date.toISOString().slice(0, 10)}>{showDate(date)}</time>, {minutes(entry.body)}
+      {read && <span>From: {read}</span>}
+    </p>
+    <Content />
+  </article>
+  <aside class="reply">
+    <p>Please share your thoughts or a better reference.</p>
+    <p class="find">
+      <a href={`mailto:ksshishira01@gmail.com?subject=${encodeURIComponent(title)}`}>Email me</a>
+      <a href="https://www.linkedin.com/in/shishira-ks">LinkedIn</a>
+    </p>
+  </aside>
+  <nav class="next" aria-label="More posts">
+    {next && <p>Next: <a href={`/${next.id}/`}>{next.data.title}</a></p>}
+    <p><a href="/">All posts</a></p>
+  </nav>
+</Page>

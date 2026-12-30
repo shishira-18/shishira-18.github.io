@@ -1,0 +1,28 @@
+---
+import Page from "../layouts/Page.astro";
+import { getPosts, minutes, showDate } from "../lib/posts";
+
+const posts = await getPosts();
+const intro = "Hi, I’m Shishira. I write about what I’m learning.";
+---
+
+<Page description={intro}>
+  <h1 class="intro">{intro}</h1>
+  {posts.length === 0 && <p>The first post is on its way.</p>}
+  <ul class="posts">
+    {
+      posts.map(({ entry, draft }) => (
+        <li>
+          <a href={`/${entry.id}/`}>
+            <h2>{entry.data.title}</h2>
+            {entry.data.line && <p>{entry.data.line}</p>}
+            <p class="small">
+              {draft && "Draft, "}
+              <time datetime={entry.data.date.toISOString().slice(0, 10)}>{showDate(entry.data.date)}</time>, {minutes(entry.body)}
+            </p>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Page>

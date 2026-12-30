@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+# Unfinished posts and Obsidian's own settings stay on this computer
+/Blog/Drafts/
+/Blog/Originals/
+/Blog/.obsidian/
+/Blog/.trash/
+/Blog/*.md
+/Blog/images/
+
+# Original photos stay on this computer; the blog uses the cropped copy in src/assets
+/*.jpg
+/*.jpeg
+/*.png

@@ -1,0 +1,21 @@
+---
+import { Image } from "astro:assets";
+import photo from "../assets/shishira.jpg";
+import Page from "../layouts/Page.astro";
+---
+
+<Page title="About" description="I’m an AI engineer who enjoys learning about AI, competitive programming, quantum tech, and constraint optimization.">
+  <article class="about">
+    <Image src={photo} width={440} densities={[1, 2]} loading="eager" alt="Shishira, wearing round glasses and a black T-shirt" />
+    <div>
+      <h1>Hi, I’m Shishira.</h1>
+      <p>I’m an AI engineer who enjoys learning about AI, competitive programming, quantum tech, and constraint optimization.</p>
+      <p>My best skill is making complex things simple, breaking big challenges into small, clear parts.</p>
+      <p class="find">
+        <a href="https://github.com/shishira-18" rel="me">GitHub</a>
+        <a href="https://www.linkedin.com/in/shishira-ks" rel="me">LinkedIn</a>
+        <a href="mailto:ksshishira01@gmail.com">Email</a>
+      </p>
+    </div>
+  </article>
+</Page>

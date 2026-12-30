@@ -1,0 +1,103 @@
+---
+import "@fontsource-variable/literata/opsz.css";
+import "@fontsource-variable/literata/opsz-italic.css";
+import "@fontsource/spline-sans-mono/400.css";
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description: string;
+  reading?: boolean;
+}
+const { title, description, reading = false } = Astro.props;
+const name = "Shishira K S";
+const fullTitle = title ? `${title} | ${name}` : name;
+const path = Astro.url.pathname;
+const url = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={name} href="/rss.xml" />
+    <meta property="og:title" content={title ?? name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={reading ? "article" : "website"} />
+    <meta property="og:url" content={url} />
+    <slot name="head" />
+    <script is:inline>
+      // Runs before the page is drawn, so night readers never see a white flash.
+      try {
+        if (localStorage.theme === "night") document.documentElement.dataset.theme = "night";
+        if (+localStorage.size) document.documentElement.style.setProperty("--size", localStorage.size + "px");
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to the text</a>
+    <header>
+      <nav aria-label="Main">
+        <a href="/" aria-current={path === "/" ? "page" : undefined}>Posts</a>
+        <a href="/about/" aria-current={path === "/about/" ? "page" : undefined}>About</a>
+      </nav>
+      <div>
+        {
+          reading && (
+            <>
+              <button type="button" id="smaller" aria-label="Smaller text">A−</button>
+              <button type="button" id="larger" aria-label="Larger text">A+</button>
+            </>
+          )
+        }
+        <button type="button" id="theme">Night</button>
+      </div>
+    </header>
+    <main id="content"><slot /></main>
+    <script>
+      const root = document.documentElement;
+      const sizes = [17, 18, 19, 20, 22, 24];
+      const save = (key: string, value: string) => {
+        try {
+          localStorage.setItem(key, value);
+        } catch {}
+      };
+
+      const theme = document.querySelector<HTMLButtonElement>("#theme")!;
+      const isNight = () => root.dataset.theme === "night";
+      const label = () => (theme.textContent = isNight() ? "Day" : "Night");
+      theme.addEventListener("click", () => {
+        const next = isNight() ? "day" : "night";
+        root.dataset.theme = next;
+        save("theme", next);
+        label();
+      });
+      label();
+
+      const smaller = document.querySelector<HTMLButtonElement>("#smaller");
+      const larger = document.querySelector<HTMLButtonElement>("#larger");
+      if (smaller && larger) {
+        const current = parseInt(getComputedStyle(root).getPropertyValue("--size"));
+        let step = Math.max(0, sizes.indexOf(current));
+        const limits = () => {
+          smaller.disabled = step === 0;
+          larger.disabled = step === sizes.length - 1;
+        };
+        const move = (by: number) => {
+          step += by;
+          root.style.setProperty("--size", sizes[step] + "px");
+          save("size", String(sizes[step]));
+          limits();
+        };
+        smaller.addEventListener("click", () => move(-1));
+        larger.addEventListener("click", () => move(1));
+        limits();
+      }
+    </script>
+  </body>
+</html>
