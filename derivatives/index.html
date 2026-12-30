@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Derivatives | Shishira K S</title><meta name="description" content="In that instant, how fast is it changing?"><link rel="canonical" href="https://shishira-18.github.io/derivatives/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="Shishira K S" href="/rss.xml"><meta property="og:title" content="Derivatives"><meta property="og:description" content="In that instant, how fast is it changing?"><meta property="og:type" content="article"><meta property="og:url" content="https://shishira-18.github.io/derivatives/"><script>
+      // Runs before the page is drawn, so night readers never see a white flash.
+      try {
+        if (localStorage.theme === "night") document.documentElement.dataset.theme = "night";
+        if (+localStorage.size) document.documentElement.style.setProperty("--size", localStorage.size + "px");
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/Page.DvwERykr.css"></head><body><a class="skip" href="#content">Skip to the text</a><header><nav aria-label="Main"><a href="/">Posts</a><a href="/about/">About</a></nav><div><button type="button" id="smaller" aria-label="Smaller text">A−</button><button type="button" id="larger" aria-label="Larger text">A+</button><button type="button" id="theme">Night</button></div></header><main id="content"><article><h1>Derivatives</h1><p class="by">By Shishira K S, <time datetime="2026-12-30">30 December 2026</time>, 3 min read</p><p>What is a derivative? People give us so many definitions, and Wikipedia gives something else. Let’s break that concept down today.</p>
+<p>Before that, we will learn about change. What is “change”? Anything in the universe that moves from its current state to some other state is change for me.</p>
+<p>Example: there is a plant which is 5 cm today, and tomorrow it is 10 cm. (It’s an assumption, okay?) That means something has changed, correct? If someone asks me how much it has changed, I will say, “Sir, today it’s 5 cm and tomorrow it’s 10 cm, so 10 cm - 5 cm = 5 cm is the change.”</p>
+<p>So I will make one formula for us:</p>
+<p>change = new - old</p>
+<p>Now we know what change is. Take the same example, and assume today to tomorrow means 24 hours. Now someone asks me for the change per hour: “Shishira, tell me, how much is the plant changing every hour?”</p>
+<p>What I will do is simple: (10 - 5) / 24 = about 0.2 cm per hour. This is called the RATE, which here is with respect to time.</p>
+<p>Now, will I ask for the minute-by-minute change? No. Second-by-second change? No. I will ask for the instantaneous rate of change, and that is called the derivative. In that instant, how fast is it changing?</p>
+<p>Let’s make our formula better:</p>
+<p>rate of change = (new - old) / (change in input), where new - old is the change in output</p>
+<p>Let’s assume our change in input is h, which is small. I assume you guys know the function f(x), where x is the input to some random function.</p>
+<p>derivative = (f(x + h) - f(x)) / h, as h gets closer to 0</p>
+<p>You may ask, “Why division? What is this h?” Let’s take one example and understand.</p>
+<p>At 10:00, the tap had filled the bucket with 20 litres of water. At 10:02, it had filled 26 litres.</p>
+<p>Same formula, okay? Change = new - old = 26 - 20 = 6 litres. Rate = 6 / 2 = 3 litres per minute. Here, h is 2.</p>
+<p>f(x + h) means 26 litres, the output I got after adding 2 minutes, and f(x) is 20 litres. If we divide by h, we get the rate per minute.</p>
+<p>Let’s go deeper. Take a small h and see how the output comes. The rate will vary as it gets closer to the instant rate, and that instant rate is called the derivative.</p>
+<p>The tap is slowly opening, so the water flows faster with time.</p>
+<table>
+<thead>
+<tr>
+<th>10:00 to</th>
+<th>h (min)</th>
+<th>Water (litres)</th>
+<th>Rate (per min)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10:02</td>
+<td>2</td>
+<td>26</td>
+<td>3</td>
+</tr>
+<tr>
+<td>10:01</td>
+<td>1</td>
+<td>22.5</td>
+<td>2.5</td>
+</tr>
+<tr>
+<td>10:00:30</td>
+<td>0.5</td>
+<td>21.125</td>
+<td>2.25</td>
+</tr>
+<tr>
+<td>10:00:06</td>
+<td>0.1</td>
+<td>20.205</td>
+<td>2.05</td>
+</tr>
+<tr>
+<td>10:00:00.6</td>
+<td>0.01</td>
+<td>20.02005</td>
+<td>2.005</td>
+</tr>
+</tbody>
+</table>
+<p>At 2 minutes the rate was 3, but when I made h smaller, the rate also came close to 2. It’s changing; it’s not constant.</p>
+<p>In the next blog, we will see how it’s linked to slope and all.</p></article><aside class="reply"><p>Please share your thoughts or a better reference.</p><p class="find"><a href="mailto:ksshishira01@gmail.com?subject=Derivatives">Email me</a><a href="https://www.linkedin.com/in/shishira-ks">LinkedIn</a></p></aside><section class="comments" aria-label="Comments"></section><script type="module">var e=document.querySelector(`.comments`),t=document.documentElement,n=()=>t.dataset.theme===`night`?`noborder_dark`:`noborder_light`;new IntersectionObserver(([t],r)=>{if(!t.isIntersecting)return;r.disconnect();let i=document.createElement(`script`);i.src=`https://giscus.app/client.js`,i.async=!0,i.crossOrigin=`anonymous`,Object.assign(i.dataset,{repo:`shishira-18/shishira-18.github.io`,repoId:`R_kgDOWoHCwQ`,category:`Announcements`,categoryId:`DIC_kwDOWoHCwc4DOxyC`,mapping:`pathname`,strict:`1`,reactionsEnabled:`1`,emitMetadata:`0`,inputPosition:`top`,theme:n(),lang:`en`}),e.append(i)},{rootMargin:`400px`}).observe(e),new MutationObserver(()=>{document.querySelector(`iframe.giscus-frame`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},`https://giscus.app`)}).observe(t,{attributes:!0,attributeFilter:[`data-theme`]});</script><nav class="next" aria-label="More posts"><p><a href="/">All posts</a></p></nav></main><script type="module">var e=document.documentElement,t=[17,18,19,20,22,24],n=(e,t)=>{try{localStorage.setItem(e,t)}catch{}},r=document.querySelector(`#theme`),i=()=>e.dataset.theme===`night`,a=()=>r.textContent=i()?`Day`:`Night`;r.addEventListener(`click`,()=>{let t=i()?`day`:`night`;e.dataset.theme=t,n(`theme`,t),a()}),a();var o=document.querySelector(`#smaller`),s=document.querySelector(`#larger`);if(o&&s){let r=parseInt(getComputedStyle(e).getPropertyValue(`--size`)),i=Math.max(0,t.indexOf(r)),a=()=>{o.disabled=i===0,s.disabled=i===t.length-1},c=r=>{i+=r,e.style.setProperty(`--size`,t[i]+`px`),n(`size`,String(t[i])),a()};o.addEventListener(`click`,()=>c(-1)),s.addEventListener(`click`,()=>c(1)),a()}</script></body></html>
