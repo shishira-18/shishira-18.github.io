@@ -1,0 +1,45 @@
+---
+// Comments are stored in GitHub Discussions and shown by giscus (https://giscus.app).
+// Everyone can read them; writing one needs a GitHub account.
+---
+
+<section class="comments" aria-label="Comments"></section>
+<script>
+  const box = document.querySelector<HTMLElement>(".comments")!;
+  const root = document.documentElement;
+  const theme = () => (root.dataset.theme === "night" ? "noborder_dark" : "noborder_light");
+
+  // Load only when the reader gets near the end, so the post itself opens fast.
+  new IntersectionObserver(
+    ([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const script = document.createElement("script");
+      script.src = "https://giscus.app/client.js";
+      script.async = true;
+      script.crossOrigin = "anonymous";
+      Object.assign(script.dataset, {
+        repo: "shishira-18/shishira-18.github.io",
+        repoId: "R_kgDOWoHCwQ",
+        category: "Announcements",
+        categoryId: "DIC_kwDOWoHCwc4DOxyC",
+        mapping: "pathname",
+        strict: "1",
+        reactionsEnabled: "1",
+        emitMetadata: "0",
+        inputPosition: "top",
+        theme: theme(),
+        lang: "en",
+      });
+      box.append(script);
+    },
+    { rootMargin: "400px" },
+  ).observe(box);
+
+  // giscus puts its box in an element called .giscus; keep its colours in step with Night / Day.
+  new MutationObserver(() => {
+    document
+      .querySelector<HTMLIFrameElement>("iframe.giscus-frame")
+      ?.contentWindow?.postMessage({ giscus: { setConfig: { theme: theme() } } }, "https://giscus.app");
+  }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+</script>

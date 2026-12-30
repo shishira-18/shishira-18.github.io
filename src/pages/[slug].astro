@@ -1,6 +1,7 @@
 ---
 import { render } from "astro:content";
 import katexCss from "katex/dist/katex.min.css?url";
+import Comments from "../components/Comments.astro";
 import Page from "../layouts/Page.astro";
 import { getPosts, minutes, showDate } from "../lib/posts";
 
@@ -35,6 +36,7 @@ const hasMath = entry.body?.includes("$$");
       <a href="https://www.linkedin.com/in/shishira-ks">LinkedIn</a>
     </p>
   </aside>
+  <Comments />
   <nav class="next" aria-label="More posts">
     {next && <p>Next: <a href={`/${next.id}/`}>{next.data.title}</a></p>}
     <p><a href="/">All posts</a></p>

@@ -82,6 +82,7 @@ th:last-child, td:last-child { padding-right: 0; }
 .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
 .reply { margin-top: 56px; }
 .reply p { margin: 0; }
+.comments { margin-top: 32px; }
 .next { margin-top: 72px; padding-top: 20px; border-top: 1px solid var(--line); }
 .next a { display: inline-block; padding: 7px 0; }
 
