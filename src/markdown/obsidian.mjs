@@ -26,4 +26,24 @@ function walk(node) {
   });
 }
 
-export default () => walk;
+// A line that is only a formula, like "change = new - old", is set apart so it is easy to find again.
+function formula(node) {
+  const text = node.type === "paragraph" && node.children.length === 1 && node.children[0].value;
+  if (!text || text.length > 120 || !/^[a-z][\w ]{0,30} = [^.!?\n]+$/i.test(text)) return node;
+  const [main, rest] = text.replaceAll(" - ", " − ").split(/, (?=(?:where|as|when|if) )/);
+  const span = (name, value) => ({
+    type: "emphasis",
+    data: { hName: "span", hProperties: { className: [name] } },
+    children: [{ type: "text", value }],
+  });
+  return {
+    type: "paragraph",
+    data: { hProperties: { className: ["formula"] } },
+    children: rest ? [span("main", main), { type: "text", value: " " }, span("rest", rest)] : [span("main", main)],
+  };
+}
+
+export default () => (tree) => {
+  tree.children = tree.children.map(formula);
+  walk(tree);
+};

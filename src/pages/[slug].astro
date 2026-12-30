@@ -22,7 +22,7 @@ const hasMath = entry.body?.includes("$$");
 <Page title={title} description={line} reading>
   {hasMath && <link slot="head" rel="stylesheet" href={katexCss} />}
   <article>
-    <h1>{title}</h1>
+    <h1 style={`view-transition-name: post-${entry.id}`}>{title}</h1>
     <p class="by">
       {draft && "Draft. "}By Shishira K S, <time datetime={date.toISOString().slice(0, 10)}>{showDate(date)}</time>, {minutes(entry.body)}
       {read && <span>From: {read}</span>}
@@ -42,3 +42,19 @@ const hasMath = entry.body?.includes("$$");
     <p><a href="/">All posts</a></p>
   </nav>
 </Page>
+
+<script>
+  // Numbers the reader can move. The values were worked out when the blog was built.
+  for (const box of document.querySelectorAll<HTMLElement>(".try")) {
+    const rows: string[][] = JSON.parse(box.dataset.rows!);
+    const slider = box.querySelector("input")!;
+    const show = () => {
+      const row = rows[+slider.value];
+      for (const spot of box.querySelectorAll<HTMLElement>("[data-i]")) spot.textContent = row[+spot.dataset.i!];
+      slider.style.setProperty("--done", `${(+slider.value / +slider.max) * 100}%`);
+      slider.setAttribute("aria-valuetext", `${row[0]}. ${box.querySelector(".sum")!.textContent}`);
+    };
+    slider.addEventListener("input", show);
+    show();
+  }
+</script>

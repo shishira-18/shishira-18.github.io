@@ -22,3 +22,19 @@ date: 2027-01-03
 4. Run `npm run build`. It stops with an error if the title, line, date or a picture is missing.
 
 `Blog/Drafts/` and Obsidian's settings are never sent to GitHub.
+
+## Numbers the reader can move
+
+Put a `try` block in a post. The first line is what the reader drags, the next lines are worked out from it, and the last line is shown large.
+
+````
+```try
+h: 2 to 1 step 0.1, 1 to 0.1 step 0.05
+water: 20 + 2*h + 0.5*h^2
+rate: (water - 20) / h
+({water} - 20) / {h}
+= {rate}
+```
+````
+
+The build stops if a block has a mistake. A line that is only a formula, like `change = new - old`, is set apart by itself.

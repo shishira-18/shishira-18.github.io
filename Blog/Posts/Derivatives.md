@@ -48,6 +48,14 @@ The tap is slowly opening, so the water flows faster with time.
 | 10:00:06 | 0.1 | 20.205 | 2.05 |
 | 10:00:00.6 | 0.01 | 20.02005 | 2.005 |
 
+```try
+h: 2 to 1 step 0.1, 1 to 0.1 step 0.05, 0.1 to 0.01 step 0.01
+water: 20 + 2*h + 0.5*h^2
+rate: (water - 20) / h
+({water} - 20) / {h}
+= {rate}
+```
+
 At 2 minutes the rate was 3, but when I made h smaller, the rate also came close to 2. It's changing; it's not constant.
 
 In the next blog, we will see how it's linked to slope and all.

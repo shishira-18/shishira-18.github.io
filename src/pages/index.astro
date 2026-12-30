@@ -2,19 +2,39 @@
 import Page from "../layouts/Page.astro";
 import { getPosts, minutes, showDate } from "../lib/posts";
 
-const posts = await getPosts();
+const [latest, ...earlier] = await getPosts();
 const intro = "Hi, I’m Shishira. I write about what I’m learning.";
+// The newest post is already open: its first two paragraphs are right here.
+const opening = latest?.entry.rendered?.html.match(/<p>[\s\S]*?<\/p>/g)?.slice(0, 2).join("");
 ---
 
 <Page description={intro}>
   <h1 class="intro">{intro}</h1>
-  {posts.length === 0 && <p>The first post is on its way.</p>}
+  {!latest && <p>The first post is on its way.</p>}
+  {
+    latest && (
+      <article class="latest">
+        <h2 style={`view-transition-name: post-${latest.entry.id}`}>
+          <a href={`/${latest.entry.id}/`}>{latest.entry.data.title}</a>
+        </h2>
+        {latest.entry.data.line && <p class="line">{latest.entry.data.line}</p>}
+        <Fragment set:html={opening} />
+        <p class="more">
+          <a href={`/${latest.entry.id}/`} aria-label={`Keep reading ${latest.entry.data.title}`}>Keep reading</a>
+          <span>
+            {latest.draft && "Draft, "}
+            <time datetime={latest.entry.data.date.toISOString().slice(0, 10)}>{showDate(latest.entry.data.date)}</time>, {minutes(latest.entry.body)}
+          </span>
+        </p>
+      </article>
+    )
+  }
   <ul class="posts">
     {
-      posts.map(({ entry, draft }) => (
+      earlier.map(({ entry, draft }) => (
         <li>
           <a href={`/${entry.id}/`}>
-            <h2>{entry.data.title}</h2>
+            <h2 style={`view-transition-name: post-${entry.id}`}>{entry.data.title}</h2>
             {entry.data.line && <p>{entry.data.line}</p>}
             <p class="small">
               {draft && "Draft, "}
