@@ -6,8 +6,7 @@
   "preview_urls": false,
   // Who may use the comment box. Local addresses are added in .dev.vars, never here.
   "vars": { "ORIGINS": "https://shishira-18.github.io", "BLOG": "https://shishira-18.github.io" },
-  // database_id is filled in when the Cloudflare account is ready
-  "d1_databases": [{ "binding": "DB", "database_name": "blog-comments", "database_id": "local-only" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "blog-comments", "database_id": "6ba30c5b-f582-4899-8fdd-dfe74a7e3161" }],
   "ratelimits": [
     { "name": "SEND_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
     { "name": "LOGIN_LIMIT", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } }

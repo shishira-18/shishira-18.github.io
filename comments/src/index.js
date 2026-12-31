@@ -8,7 +8,13 @@ export const LIMITS = { name: 60, text: 2000, body: 12_000, waiting: 500 };
 
 export default {
   async fetch(request, env) {
-    const { pathname, searchParams } = new URL(request.url);
+    const url = new URL(request.url);
+    const { pathname, searchParams } = url;
+    // Never take a password or a comment over an open connection.
+    if (url.protocol === "http:" && url.hostname !== "localhost") {
+      url.protocol = "https:";
+      return Response.redirect(url.href, 308);
+    }
     if (pathname === "/review" || pathname.startsWith("/review/")) return review(request, env);
     if (pathname !== "/comments") return new Response("Not found", { status: 404 });
 

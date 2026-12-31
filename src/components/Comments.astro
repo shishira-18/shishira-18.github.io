@@ -7,7 +7,7 @@ interface Props {
 const { post } = Astro.props;
 const { api, key } = import.meta.env.DEV
   ? { api: "http://localhost:8787", key: "1x00000000000000000000AA" } // Cloudflare's public test key
-  : { api: "", key: "" }; // filled in when the comment box goes live
+  : { api: "https://blog-comments.shishira-18.workers.dev", key: "0x4AAAAAAHKfJJz3gEhacv1w" }; // both are public
 ---
 
 <section class="comments" data-post={post} data-api={api} data-key={key}>
@@ -122,6 +122,8 @@ const { api, key } = import.meta.env.DEV
           retry: "never",
           callback: (value: string) => done?.(value),
           "error-callback": () => (done?.(null), true),
+          "before-interactive-callback": () => (told.textContent = "Please tick the box above, and it will be sent."),
+          "after-interactive-callback": () => (told.textContent = "Sending…"),
           "timeout-callback": () => done?.(null),
           "unsupported-callback": () => done?.(null),
         });

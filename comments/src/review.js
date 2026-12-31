@@ -104,6 +104,7 @@ button.quiet{background:none;color:var(--ink);border-color:var(--soft)}:focus-vi
         "Content-Security-Policy":
           "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
         "Referrer-Policy": "same-origin",
+        "Strict-Transport-Security": "max-age=31536000",
         "X-Content-Type-Options": "nosniff",
       },
     },
