@@ -14,3 +14,7 @@ dist/
 /*.jpg
 /*.jpeg
 /*.png
+
+# Comment box: test settings and test comments stay on this computer
+.dev.vars
+.wrangler/

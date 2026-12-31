@@ -1,0 +1,6 @@
+# For testing on this computer only. Copy to .dev.vars.
+# The live values are kept by Cloudflare (wrangler secret put), never in a file.
+ORIGINS=http://localhost:4321
+BLOG=http://localhost:4321
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
+REVIEW_PASSWORD=only-for-this-computer

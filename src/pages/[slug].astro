@@ -31,12 +31,11 @@ const hasMath = entry.body?.includes("$$");
   </article>
   <aside class="reply">
     <p>Please share your thoughts or a better reference.</p>
-    <p class="find">
+    <Comments post={entry.id}>
       <a href={`mailto:ksshishira01@gmail.com?subject=${encodeURIComponent(title)}`}>Email me</a>
       <a href="https://www.linkedin.com/in/shishira-ks">LinkedIn</a>
-    </p>
+    </Comments>
   </aside>
-  <Comments />
   <nav class="next" aria-label="More posts">
     {next && <p>Next: <a href={`/${next.id}/`}>{next.data.title}</a></p>}
     <p><a href="/">All posts</a></p>

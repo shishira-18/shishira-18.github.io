@@ -1,45 +1,169 @@
 ---
-// Comments are stored in GitHub Discussions and shown by giscus (https://giscus.app).
-// Everyone can read them; writing one needs a GitHub account.
+// Readers write a name and a comment, no account needed. It shows here after Shishira approves it.
+// The part that stores comments is in the comments folder.
+interface Props {
+  post: string;
+}
+const { post } = Astro.props;
+const { api, key } = import.meta.env.DEV
+  ? { api: "http://localhost:8787", key: "1x00000000000000000000AA" } // Cloudflare's public test key
+  : { api: "", key: "" }; // filled in when the comment box goes live
 ---
 
-<section class="comments" aria-label="Comments"></section>
+<section class="comments" data-post={post} data-api={api} data-key={key}>
+  <form hidden>
+    <label for="c-name">Name</label>
+    <input id="c-name" name="name" maxlength="60" autocomplete="name" required />
+    <label for="c-text">Comment</label>
+    <textarea id="c-text" name="text" maxlength="2000" rows="4" required></textarea>
+    <div class="check"></div>
+    <button>Send</button>
+    <p class="told" role="status"></p>
+  </form>
+  <p class="find"><slot /></p>
+  <div class="list" hidden>
+    <h2>Comments</h2>
+    <ol></ol>
+  </div>
+</section>
+
 <script>
-  const box = document.querySelector<HTMLElement>(".comments")!;
-  const root = document.documentElement;
-  const theme = () => (root.dataset.theme === "night" ? "noborder_dark" : "noborder_light");
+  type Comment = { name: string; text: string; date: string };
+  type Check = {
+    render(box: HTMLElement, options: object): string;
+    execute(id: string): void;
+    reset(id: string): void;
+  };
 
-  // Load only when the reader gets near the end, so the post itself opens fast.
-  new IntersectionObserver(
-    ([entry], observer) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
+  const section = document.querySelector<HTMLElement>(".comments")!;
+  const { post, api, key } = section.dataset;
+  const form = section.querySelector("form")!;
+  const told = section.querySelector<HTMLElement>(".told")!;
+  const button = section.querySelector("button")!;
+
+  if (api) {
+    form.hidden = false;
+    // Load only when the reader gets near the end, so the post itself opens fast.
+    new IntersectionObserver(
+      ([entry], observer) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        show();
+      },
+      { rootMargin: "400px" },
+    ).observe(section);
+  }
+
+  async function show() {
+    const response = await fetch(`${api}/comments?post=${post}`).catch(() => null);
+    if (!response?.ok) return; // the box still works, and the email link is always there
+    const { comments } = (await response.json()) as { comments: Comment[] };
+    if (!comments.length) return;
+    section.querySelector("ol")!.replaceChildren(...comments.map(item));
+    section.querySelector<HTMLElement>(".list")!.hidden = false;
+  }
+
+  function item({ name, text, date }: Comment) {
+    const li = document.createElement("li");
+    const by = document.createElement("p");
+    by.className = "who";
+    const who = document.createElement("b");
+    who.textContent = name;
+    const when = document.createElement("time");
+    when.dateTime = date;
+    when.textContent = new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    by.append(who, " ", when);
+    const words = document.createElement("p");
+    words.className = "words";
+    // Everything is added as plain text. Only web addresses become links.
+    for (const part of text.split(/(https?:\/\/[^\s<>"]*[^\s<>".,;:!?)\]'])/)) {
+      if (!/^https?:\/\/./.test(part)) {
+        words.append(part);
+        continue;
+      }
+      const link = document.createElement("a");
+      link.href = part;
+      link.textContent = part;
+      link.rel = "nofollow ugc noopener";
+      words.append(link);
+    }
+    li.append(by, words);
+    return li;
+  }
+
+  // The spam check comes from Cloudflare and loads only when someone starts to write.
+  let check: Promise<Check> | undefined;
+  let widget: string | undefined;
+  let done: ((token: string | null) => void) | undefined;
+  const loadCheck = () =>
+    (check ??= new Promise<Check>((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = "https://giscus.app/client.js";
-      script.async = true;
-      script.crossOrigin = "anonymous";
-      Object.assign(script.dataset, {
-        repo: "shishira-18/shishira-18.github.io",
-        repoId: "R_kgDOWoHCwQ",
-        category: "Announcements",
-        categoryId: "DIC_kwDOWoHCwc4DOxyC",
-        mapping: "pathname",
-        strict: "1",
-        reactionsEnabled: "1",
-        emitMetadata: "0",
-        inputPosition: "top",
-        theme: theme(),
-        lang: "en",
-      });
-      box.append(script);
-    },
-    { rootMargin: "400px" },
-  ).observe(box);
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.onload = () => resolve((window as unknown as { turnstile: Check }).turnstile);
+      script.onerror = () => {
+        check = undefined;
+        script.remove();
+        reject();
+      };
+      document.head.append(script);
+    }));
 
-  // giscus puts its box in an element called .giscus; keep its colours in step with Night / Day.
-  new MutationObserver(() => {
-    document
-      .querySelector<HTMLIFrameElement>("iframe.giscus-frame")
-      ?.contentWindow?.postMessage({ giscus: { setConfig: { theme: theme() } } }, "https://giscus.app");
-  }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+  async function token() {
+    const turnstile = await loadCheck();
+    return new Promise<string | null>((resolve) => {
+      done = resolve;
+      if (widget) turnstile.reset(widget);
+      else
+        widget = turnstile.render(section.querySelector<HTMLElement>(".check")!, {
+          sitekey: key,
+          execution: "execute",
+          appearance: "interaction-only", // seen only if Cloudflare is not sure
+          theme: document.documentElement.dataset.theme === "night" ? "dark" : "light",
+          retry: "never",
+          callback: (value: string) => done?.(value),
+          "error-callback": () => (done?.(null), true),
+          "timeout-callback": () => done?.(null),
+          "unsupported-callback": () => done?.(null),
+        });
+      turnstile.execute(widget);
+    });
+  }
+
+  form.addEventListener("focusin", () => loadCheck().catch(() => {}), { once: true });
+
+  const problems: Record<string, string> = {
+    name: "Please write your name.",
+    text: "Please write a comment.",
+    "slow-down": "That was fast. Please wait a minute and send again.",
+    check: "The spam check did not pass. Please send again.",
+  };
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (button.disabled) return;
+    button.disabled = true;
+    told.textContent = "Sending…";
+    let error: string | undefined = "broken";
+    try {
+      const { name, text } = Object.fromEntries(new FormData(form));
+      const pass = await token();
+      if (!pass) error = "check";
+      else {
+        const response = await fetch(`${api}/comments`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ post, name, text, token: pass }),
+        });
+        error = response.ok ? undefined : (await response.json()).error;
+      }
+    } catch {}
+    button.disabled = false;
+    if (error) {
+      // What they wrote stays in the box.
+      told.textContent = problems[error] ?? "It could not be sent. Please try again, or email me.";
+      return;
+    }
+    form.reset();
+    told.textContent = "Thank you. Your comment will show here after I read it.";
+  });
 </script>

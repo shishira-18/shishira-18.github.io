@@ -38,3 +38,13 @@ rate: (water - 20) / h
 ````
 
 The build stops if a block has a mistake. A line that is only a formula, like `change = new - old`, is set apart by itself.
+
+## Comments
+
+Readers send a name and a comment without an account. Each one waits until it is approved on a private page (`/review` on the comment box's address).
+
+- `src/components/Comments.astro` is the box under each post.
+- `comments/` stores the comments: a Cloudflare Worker with a D1 database, and Turnstile as the spam check.
+- Try it here: copy `comments/.dev.vars.example` to `comments/.dev.vars`, run `npm install` and `npm run dev` in `comments/`, and `npm run dev` for the blog.
+- `npm test` in `comments/` tries sending, approving, deleting and spam limits.
+- Reader addresses are used for the spam check and never saved.
