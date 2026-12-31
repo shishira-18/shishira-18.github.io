@@ -1,6 +1,7 @@
 ---
 title: "Derivatives"
 line: "In that instant, how fast is it changing?"
+topic: AI
 date: 2026-12-30
 ---
 

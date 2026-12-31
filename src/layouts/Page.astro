@@ -3,6 +3,7 @@ import "@fontsource-variable/literata/opsz.css";
 import "@fontsource-variable/literata/opsz-italic.css";
 import "@fontsource/spline-sans-mono/400.css";
 import "../styles/global.css";
+import { getPosts, isMany } from "../lib/posts";
 
 interface Props {
   title?: string;
@@ -13,6 +14,9 @@ const { title, description, reading = false } = Astro.props;
 const name = "Shishira K S";
 const fullTitle = title ? `${title} | ${name}` : name;
 const path = Astro.url.pathname;
+const links = isMany(await getPosts())
+  ? [["/", "Home"], ["/posts/", "Posts"], ["/about/", "About"]]
+  : [["/", "Posts"], ["/about/", "About"]];
 const url = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -43,8 +47,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <a class="skip" href="#content">Skip to the text</a>
     <header>
       <nav aria-label="Main">
-        <a href="/" aria-current={path === "/" ? "page" : undefined}>Posts</a>
-        <a href="/about/" aria-current={path === "/about/" ? "page" : undefined}>About</a>
+        {links.map(([href, name]) => <a href={href} aria-current={path === href ? "page" : undefined}>{name}</a>)}
       </nav>
       <div>
         {

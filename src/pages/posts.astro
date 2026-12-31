@@ -1,0 +1,80 @@
+---
+import Rows from "../components/Rows.astro";
+import Page from "../layouts/Page.astro";
+import { byTopic, getPosts, topicId } from "../lib/posts";
+
+const posts = await getPosts();
+---
+
+<Page title="All posts" description="Every post by Shishira, by topic.">
+  <div class="library">
+    <h1>All posts</h1>
+    {posts.length >= 20 && <input class="search" type="search" placeholder="Find a post" aria-label="Find a post" />}
+    <div class="order" role="group" aria-label="Order">
+      <button type="button" aria-pressed="true">By topic</button>
+      <button type="button" aria-pressed="false">Newest first</button>
+    </div>
+    <p class="none" role="status"></p>
+    <div data-list>
+      {
+        byTopic(posts).map(({ name, posts }) => (
+          <section class:list={["part", { short: posts.length > 5 }]} id={topicId(name)}>
+            <h2>{name}</h2>
+            <Rows posts={posts} numbered />
+            {posts.length > 5 && <button type="button" class="more" aria-label={`Show all ${posts.length} posts in ${name}`}>Show all {posts.length}</button>}
+          </section>
+        ))
+      }
+    </div>
+    <div data-list hidden>
+      <section class="part"><Rows posts={posts} /></section>
+    </div>
+  </div>
+</Page>
+
+<script>
+  const library = document.querySelector<HTMLElement>(".library")!;
+  const lists = [...library.querySelectorAll<HTMLElement>("[data-list]")];
+  const orders = [...library.querySelectorAll<HTMLButtonElement>(".order button")];
+  orders.forEach((button, i) =>
+    button.addEventListener("click", () => {
+      orders.forEach((other, j) => other.setAttribute("aria-pressed", String(i === j)));
+      lists.forEach((list, j) => (list.hidden = i !== j));
+    }),
+  );
+
+  // A long topic shows its first 4 posts until the reader asks for all, or comes from a post in that topic.
+  const open = (section: Element | null) => section?.classList.remove("short");
+  for (const button of library.querySelectorAll(".more"))
+    button.addEventListener("click", () => {
+      const section = button.closest("section")!;
+      open(section);
+      section.querySelector<HTMLElement>("li:nth-child(5) a")!.focus();
+    });
+  if (location.hash) open(document.getElementById(location.hash.slice(1)));
+
+  // Search: every word typed must start a word in the title or topic.
+  const search = library.querySelector<HTMLInputElement>(".search");
+  const plain = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim();
+  const find = () => {
+    const typed = plain(search!.value);
+    const words = typed ? typed.split(" ") : [];
+    library.classList.toggle("finding", words.length > 0);
+    let found = 0;
+    for (const section of library.querySelectorAll("section")) {
+      let here = 0;
+      for (const row of section.querySelectorAll<HTMLElement>("li")) {
+        const text = " " + plain(row.dataset.find!);
+        row.hidden = !words.every((word) => text.includes(" " + word));
+        if (!row.hidden) here++;
+      }
+      section.hidden = !here;
+      found += here;
+    }
+    library.querySelector(".none")!.textContent = found ? "" : `No post about “${search!.value.trim()}” yet.`;
+  };
+  if (search) {
+    search.addEventListener("input", find);
+    addEventListener("pageshow", find); // coming back to this page keeps the typed words
+  }
+</script>

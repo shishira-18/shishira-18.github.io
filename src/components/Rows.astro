@@ -1,0 +1,27 @@
+---
+// A plain list of posts: numbered by place in the topic, or with dates.
+import { minutes, showDate, type Post } from "../lib/posts";
+
+interface Props {
+  posts: Post[];
+  numbered?: boolean;
+}
+const { posts, numbered = false } = Astro.props;
+const List = numbered ? "ol" : "ul";
+---
+
+<List class="rows">
+  {
+    posts.map(({ entry, draft }, i) => (
+      <li data-find={`${entry.data.title} ${entry.data.topic}`}>
+        <a href={`/${entry.id}/`}>
+          {numbered && <span class="n">{i + 1}</span>}
+          <span class="t">{entry.data.title}</span>
+          <span class="m">
+            {draft ? "Draft" : numbered ? minutes(entry.body).replace(/.read$/, "") : showDate(entry.data.date, "short")}
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</List>

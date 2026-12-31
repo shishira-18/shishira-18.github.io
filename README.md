@@ -14,14 +14,21 @@ I write about what I’m learning.
 ---
 title: "The title"
 line: "The one line for the home page"
+topic: AI
 read: "What I read or watched (can be left out)"
 date: 2027-01-03
 ---
 ```
 
-4. Run `npm run build`. It stops with an error if the title, line, date or a picture is missing.
+4. Run `npm run build`. It stops with an error if the title, line, topic, date or a picture is missing.
 
 `Blog/Drafts/` and Obsidian's settings are never sent to GitHub.
+
+## Topics
+
+Each post has one topic. The names are in `src/lib/topics.ts`; add a name there for a new topic. Inside a topic, posts are read from the oldest to the newest.
+
+The blog changes by itself as posts are added: older posts from 2, topics and the All posts page in the menu from 7, and search from 20.
 
 ## Numbers the reader can move
 

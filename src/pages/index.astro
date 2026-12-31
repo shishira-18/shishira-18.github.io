@@ -1,48 +1,58 @@
 ---
+import { Image } from "astro:assets";
+import photo from "../assets/shishira.jpg";
+import Rows from "../components/Rows.astro";
 import Page from "../layouts/Page.astro";
-import { getPosts, minutes, showDate } from "../lib/posts";
+import { byTopic, getPosts, isMany } from "../lib/posts";
 
-const [latest, ...earlier] = await getPosts();
-const intro = "Hi, I’m Shishira. I write about what I’m learning.";
-// The newest post is already open: its first two paragraphs are right here.
-const opening = latest?.entry.rendered?.html.match(/<p>[\s\S]*?<\/p>/g)?.slice(0, 2).join("");
+const posts = await getPosts();
+const [latest, ...earlier] = posts;
+const many = isMany(posts);
 ---
 
-<Page description={intro}>
-  <h1 class="intro">{intro}</h1>
-  {!latest && <p>The first post is on its way.</p>}
+<Page description="Hi, I’m Shishira. I write about what I’m learning.">
+  <div class="hero">
+    <Image src={photo} width={440} densities={[1, 2]} loading="eager" alt="Shishira, wearing round glasses and a black T-shirt" />
+    <div>
+      <h1>Hi, I’m Shishira. <br />I write about what I’m learning.</h1>
+      {latest ? (
+        <>
+          <p class="soft">Newest post</p>
+          {latest.entry.data.line && <p>{latest.entry.data.line}</p>}
+          <a class="go" href={`/${latest.entry.id}/`}>Read {latest.entry.data.title}</a>
+        </>
+      ) : (
+        <p>The first post is on its way.</p>
+      )}
+    </div>
+  </div>
   {
-    latest && (
-      <article class="latest">
-        <h2 style={`view-transition-name: post-${latest.entry.id}`}>
-          <a href={`/${latest.entry.id}/`}>{latest.entry.data.title}</a>
-        </h2>
-        {latest.entry.data.line && <p class="line">{latest.entry.data.line}</p>}
-        <Fragment set:html={opening} />
-        <p class="more">
-          <a href={`/${latest.entry.id}/`} aria-label={`Keep reading ${latest.entry.data.title}`}>Keep reading</a>
-          <span>
-            {latest.draft && "Draft, "}
-            <time datetime={latest.entry.data.date.toISOString().slice(0, 10)}>{showDate(latest.entry.data.date)}</time>, {minutes(latest.entry.body)}
-          </span>
-        </p>
-      </article>
+    many && (
+      <section class="part">
+        <h2>Pick a topic, start from the first post</h2>
+        <ul class="rows">
+          {byTopic(posts).map(({ name, posts: [first, ...rest] }) => (
+            <li>
+              <a href={`/${first.entry.id}/`}>
+                <span class="t">
+                  {name}
+                  <span class="starts">Starts with {first.entry.data.title}</span>
+                </span>
+                <span class="m">{rest.length ? `${rest.length + 1} posts` : "1 post"}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
     )
   }
-  <ul class="posts">
-    {
-      earlier.map(({ entry, draft }) => (
-        <li>
-          <a href={`/${entry.id}/`}>
-            <h2 style={`view-transition-name: post-${entry.id}`}>{entry.data.title}</h2>
-            {entry.data.line && <p>{entry.data.line}</p>}
-            <p class="small">
-              {draft && "Draft, "}
-              <time datetime={entry.data.date.toISOString().slice(0, 10)}>{showDate(entry.data.date)}</time>, {minutes(entry.body)}
-            </p>
-          </a>
-        </li>
-      ))
-    }
-  </ul>
+  {
+    earlier.length > 0 && (
+      <section class="part">
+        <h2>{many ? "Recent posts" : "Older posts"}</h2>
+        <Rows posts={many ? earlier.slice(0, 4) : earlier} />
+        {many && <a class="all" href="/posts/">All {posts.length} posts</a>}
+      </section>
+    )
+  }
 </Page>

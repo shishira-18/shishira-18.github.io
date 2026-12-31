@@ -12,15 +12,20 @@ const { api, key } = import.meta.env.DEV
 
 <section class="comments" data-post={post} data-api={api} data-key={key}>
   <form hidden>
-    <label for="c-name">Name</label>
-    <input id="c-name" name="name" maxlength="60" autocomplete="name" required />
-    <label for="c-text">Comment</label>
-    <textarea id="c-text" name="text" maxlength="2000" rows="4" required></textarea>
+    <div class="note">
+      <textarea name="text" maxlength="2000" rows="1" aria-labelledby="ask" placeholder="Write here" required></textarea>
+      <div class="foot">
+        <input name="name" maxlength="60" autocomplete="name" aria-label="Your name" placeholder="Your name" required />
+        <button>Send</button>
+      </div>
+    </div>
     <div class="check"></div>
-    <button>Send</button>
-    <p class="told" role="status"></p>
   </form>
-  <p class="find"><slot /></p>
+  <div class="after" tabindex="-1">
+    <p class="words" hidden></p>
+    <p class="told" role="status"></p>
+  </div>
+  <p class="other"><slot /></p>
   <div class="list" hidden>
     <h2>Comments</h2>
     <ol></ol>
@@ -40,6 +45,12 @@ const { api, key } = import.meta.env.DEV
   const form = section.querySelector("form")!;
   const told = section.querySelector<HTMLElement>(".told")!;
   const button = section.querySelector("button")!;
+
+  // One box. The name and Send appear when someone starts to write.
+  const note = section.querySelector(".note")!;
+  const open = () => note.classList.add("open");
+  note.addEventListener("focusin", open, { once: true });
+  if (section.querySelector("textarea")!.value) open();
 
   if (api) {
     form.hidden = false;
@@ -146,8 +157,8 @@ const { api, key } = import.meta.env.DEV
     button.disabled = true;
     told.textContent = "Sending…";
     let error: string | undefined = "broken";
+    const { name, text } = Object.fromEntries(new FormData(form)) as Record<string, string>;
     try {
-      const { name, text } = Object.fromEntries(new FormData(form));
       const pass = await token();
       if (!pass) error = "check";
       else {
@@ -166,6 +177,13 @@ const { api, key } = import.meta.env.DEV
       return;
     }
     form.reset();
-    told.textContent = "Thank you. Your comment will show here after I read it.";
+    form.hidden = true;
+    const after = section.querySelector<HTMLElement>(".after")!;
+    const words = after.querySelector<HTMLElement>(".words")!;
+    words.textContent = text.trim();
+    words.hidden = false;
+    after.classList.add("sent");
+    after.focus();
+    told.textContent = `Thank you, ${name.trim()}. Your comment will show here after I read it.`;
   });
 </script>
